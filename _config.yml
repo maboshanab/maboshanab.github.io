@@ -1,0 +1,6 @@
+title: Mohamed Aboshanab
+url: https://maboshanab.github.io
+plugins:
+  - jekyll-sitemap
+exclude:
+  - README.md
