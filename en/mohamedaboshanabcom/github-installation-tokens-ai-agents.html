@@ -1,0 +1,21 @@
+---
+layout: archive
+title: "GitHub changed its installation tokens. What does that mean for AI coding agents?"
+lang: en
+published: "2026-12-04"
+permalink: /en/mohamedaboshanabcom/github-installation-tokens-ai-agents/
+original: https://mohamedaboshanabcom.wordpress.com/2026/12/04/github-installation-tokens-ai-agents/
+---
+<article lang="en" dir="ltr"><h1>GitHub changed its installation tokens. What does that mean for AI coding agents?</h1><a href="/ar/aboshanabmena/github-installation-tokens-ai-agents/">العربية</a>
+<p>Imagine a pull request arrives and a review bot goes quiet. The app is still installed. Its permissions look right. The failure turns out to be a field that stores only 40 characters. GitHub changed the shape of a credential, and a detail somebody once treated as a permanent rule has broken the workflow.</p>
+<h2>What changed in 2026</h2>
+<p>An installation token lets a GitHub App act within a particular installation. On October 2, GitHub announced that its rollout of stateless tokens was complete. A newly issued token still begins with ghs_, but it is now roughly 520 characters long and contains a JSON Web Token (JWT). GitHub gives two reasons for the change: faster issuance and validation, and a more reliable API. The one-hour lifetime and the controls over permissions and repositories carry forward.</p>
+<h2>Why the May instructions have an expiry date</h2>
+<p>During the transition, developers could send X-GitHub-Stateless-S2S-Token when requesting an installation token. The values enabled and disabled let teams compare the two formats. November 30 was the cutoff. A December test that sends disabled can appear to pass even though it exercised only the new format. To test legacy compatibility today, use a synthetic fixture.</p>
+<h2>How a review agent gets access</h2>
+<p>Consider an app that summarizes a proposed change. Its backend authenticates as the app, identifies the installation, and requests a short-lived installation token through POST /app/installations/{installation_id}/access_tokens. It can narrow the request to the repository and permissions the job needs. A broker can use that token to retrieve the diff and give the model just the text it needs to summarize. Posting the result is a separate operation requiring the appropriate write permission. For a job that only produces a private summary, that permission adds nothing.</p>
+<h2>Where AI changes the engineering decision</h2>
+<p>GitHub attributes the migration to API performance and reliability. AI enters the picture when a developer decides who controls the credential. A model reading a pull request also reads material supplied by its author. Keeping the token in the backend lets that backend decide which repository to read and whether a comment may be posted. The same design works when the model changes, when a task is retried, or when a reviewer decides to produce a summary without publishing it.</p>
+<h2>A test worth running</h2>
+<p>Pass a long, synthetic token-shaped string through the same storage, proxy and HTTP-client path as the real credential. Compare the value at the receiving end inside the test without printing it. Trigger a controlled error and inspect the diagnostic output for fragments left behind by an old redaction rule. Then perform one permitted read in a test repository using a freshly issued credential. The first exercise checks preservation and masking. The second checks that the integration actually works.</p>
+<h2>Sources</h2><p><a href="https://github.blog/changelog/2026-05-15-github-app-installation-tokens-per-request-override-header/">May announcement</a></p><p><a href="https://github.blog/changelog/2026-10-02-stateless-github-app-installation-tokens-rolled-out/">October rollout update</a></p><p><a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app">Installation token documentation</a></p></article>
